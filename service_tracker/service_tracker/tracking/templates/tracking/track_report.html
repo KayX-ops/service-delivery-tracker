@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Track Report – CityMender SA{% endblock %}
+
+{% block content %}
+<!-- HCI: Visibility — dedicated tracking page, not combined with reporting -->
+<!-- Addresses: CityMenderSA weakness — reporting + tracking on same page  -->
+<div class="page-header">
+  <h1>🔍 Track Your Report</h1>
+  <p class="subtitle">Enter your reference number to see the current status and full update history.</p>
+</div>
+
+<!-- Search form — HCI: Learnability (familiar search box pattern)         -->
+<form method="post" class="track-form">
+  {% csrf_token %}
+  <div class="search-row">
+    <input type="text" name="reference_number"
+           class="form-input search-input"
+           placeholder="e.g. CM-A3F9B2"
+           value="{{ ref_query }}"
+           autocomplete="off"
+           style="text-transform:uppercase;">
+    <button type="submit" class="btn-search">🔍 Search</button>
+  </div>
+</form>
+
+<!-- HCI: Feedback — clear error message, not a blank page                 -->
+{% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{% if report %}
+
+<!-- Report Summary Card — HCI: Visibility (details at a glance)           -->
+<div class="report-card">
+  <div class="report-card-header">
+    <span class="ref-tag">{{ report.reference_number }}</span>
+    <span class="status-badge status-{{ report.status|lower|cut:' ' }}">{{ report.status }}</span>
+  </div>
+  <p><strong>Issue:</strong> {{ report.get_category_display }}</p>
+  {% if report.location_text %}
+    <p><strong>Location:</strong> {{ report.location_text }}</p>
+  {% endif %}
+  <p><strong>Description:</strong> {{ report.description }}</p>
+  <p><strong>Submitted:</strong> {{ report.created_at|date:"d M Y, H:i" }}</p>
+  {% if report.image %}
+    <img src="{{ report.image.url }}" alt="Report photo" class="report-photo">
+  {% endif %}
+</div>
+
+<!-- Status Timeline — HCI: Feedback + Visibility of system status         -->
+<!-- Parcel-tracking metaphor (Part B conceptual model)                    -->
+<!-- Addresses: Mrs. Van Wyk's need for visible milestones                 -->
+<div class="timeline-section">
+  <h2>Progress Timeline</h2>
+  <div class="timeline">
+    {% for m in milestone_data %}
+    <div class="timeline-step step-{{ m.state }}">
+      <div class="timeline-circle">
+        {% if m.state == 'done' %}✓{% elif m.state == 'active' %}●{% else %}○{% endif %}
+      </div>
+      <div class="timeline-label">
+        <strong>{{ m.label }}</strong>
+        {% if m.state == 'active' %}<span class="active-tag">Current</span>{% endif %}
+      </div>
+    </div>
+    {% if not forloop.last %}
+      <div class="timeline-connector connector-{{ m.state }}"></div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Update History — HCI: Feedback (full audit trail in one place)        -->
+<!-- Addresses: CityMenderSA fragmentation across WhatsApp + web           -->
+<div class="history-section">
+  <h2>Update History</h2>
+  {% for update in report.updates.all %}
+  <div class="history-item">
+    <div class="history-meta">
+      <strong>{{ update.new_status }}</strong>
+      <span class="history-time">{{ update.timestamp|date:"d M Y, H:i" }}</span>
+    </div>
+    {% if update.note %}<p class="history-note">{{ update.note }}</p>{% endif %}
+  </div>
+  {% empty %}
+    <p class="no-history">No updates recorded yet. Check back soon.</p>
+  {% endfor %}
+</div>
+
+<div class="track-actions">
+  <a href="/report/" class="btn-secondary">➕ Report Another Issue</a>
+</div>
+
+{% endif %}
+{% endblock %}

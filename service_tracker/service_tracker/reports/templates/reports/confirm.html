@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Report Submitted – CityMender SA{% endblock %}
+
+{% block content %}
+<!-- HCI: Feedback — immediate, clear confirmation after submission         -->
+<!-- Maps to: assignment requirement – show ref number, status, View Progress -->
+<div class="confirm-card">
+
+  <div class="confirm-icon">✅</div>
+  <h1>Report Submitted!</h1>
+  <p class="confirm-subtitle">Your issue has been logged successfully.</p>
+
+  <!-- HCI: Visibility — reference number is large and prominent            -->
+  <div class="ref-number-box">
+    <p class="ref-label">Your Reference Number</p>
+    <p class="ref-number">{{ report.reference_number }}</p>
+    <p class="ref-hint">Save this number to track your report later.</p>
+  </div>
+
+  <!-- Current status — HCI: Visibility of system status                    -->
+  <div class="status-badge status-reported">
+    Current Status: <strong>{{ report.status }}</strong>
+  </div>
+
+  <p class="confirm-meta">
+    Category: <strong>{{ report.get_category_display }}</strong> &middot;
+    Submitted: <strong>{{ report.created_at|date:"d M Y, H:i" }}</strong>
+  </p>
+
+  <!-- HCI: Efficiency — one click to proceed to tracking                  -->
+  <div class="confirm-actions">
+    <a href="/track/?ref={{ report.reference_number }}" class="btn-primary">🔍 View Progress</a>
+    <a href="/report/" class="btn-secondary">➕ Report Another Issue</a>
+  </div>
+
+</div>
+{% endblock %}

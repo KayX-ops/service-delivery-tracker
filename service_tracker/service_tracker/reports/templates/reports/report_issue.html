@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Report an Issue – CityMender SA{% endblock %}
+
+{% block content %}
+<!-- HCI: Visibility — one clear task per page (Thabo's need)            -->
+<!-- Addresses: CityMenderSA dense one-page layout problem               -->
+<div class="page-header">
+  <h1>📝 Report an Issue</h1>
+  <p class="subtitle">Fill in the details below. Only essential fields are shown — takes less than a minute.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="report-form" novalidate>
+  {% csrf_token %}
+
+  <!-- STEP 1: Location — HCI: Efficiency (Thabo: one tap fills location) -->
+  <div class="form-section">
+    <label class="form-label" for="id_location_text">📍 Location</label>
+    <div class="location-row">
+      <input type="text" name="location_text" id="id_location_text"
+             class="form-input"
+             placeholder="e.g. Corner of Main Rd &amp; Oak Ave, Kimberley"
+             value="{{ form.location_text.value|default:'' }}">
+      <!-- Simulated "Use My Location" — retained from CityMenderSA, improved -->
+      <button type="button" id="btn-locate" class="btn-locate">📍 Use My Location</button>
+    </div>
+    <small class="field-hint">Tap the button to auto-fill, or type an address.</small>
+  </div>
+
+  <!-- STEP 2: Issue category — HCI: Learnability (button grid vs dropdown) -->
+  <!-- Addresses: CityMenderSA weakness — fixed categories; "Other" added  -->
+  <div class="form-section">
+    <label class="form-label">🔧 Issue Type</label>
+    <div class="category-grid">
+      {% for value, label in categories %}
+      <label class="category-btn {% if form.category.value == value %}selected{% endif %}">
+        <input type="radio" name="category" value="{{ value }}"
+               {% if form.category.value == value %}checked{% endif %} hidden>
+        <span>{{ label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% if form.category.errors %}
+      <p class="field-error">Please select an issue type.</p>
+    {% endif %}
+  </div>
+
+  <!-- STEP 3: Description — HCI: Efficiency (short text, 3 rows)          -->
+  <div class="form-section">
+    <label class="form-label" for="id_description">📄 Description</label>
+    <textarea name="description" id="id_description" class="form-input"
+              rows="3" maxlength="500"
+              placeholder="Briefly describe the problem (e.g. 'Large pothole blocking left lane').">{{ form.description.value|default:'' }}</textarea>
+    {% if form.description.errors %}
+      <p class="field-error">{{ form.description.errors|join:", " }}</p>
+    {% endif %}
+    <small class="field-hint">Keep it short — one or two sentences is enough.</small>
+  </div>
+
+  <!-- STEP 4: Photo — visually secondary (AI-feedback revision)            -->
+  <!-- HCI: Efficiency — optional, collapsed by default; does not block submit -->
+  <details class="optional-section">
+    <summary>📷 Add a Photo <span class="optional-tag">optional</span></summary>
+    <div class="form-section" style="margin-top:12px;">
+      <input type="file" name="image" id="id_image" class="form-file" accept="image/*">
+      <small class="field-hint">A photo helps describe the problem more clearly.</small>
+    </div>
+  </details>
+
+  <!-- SUBMIT — HCI: Visibility — large green button, impossible to miss    -->
+  <!-- Addresses: AI feedback — primary action needed stronger emphasis     -->
+  <div class="submit-area">
+    <button type="submit" class="btn-submit">✅ Submit Report</button>
+  </div>
+
+</form>
+{% endblock %}
