@@ -1,33 +1,30 @@
-# service-delivery-tracker
-# Service Delivery Tracking System (Django)
+# Service Delivery Tracker · CityMender SA
 
-This project is a prototype developed for the Human-Computer Interaction module.
+A Django prototype for a Human–Computer Interaction assignment at Sol Plaatje University. Residents can report a fault, save a reference number and check progress without creating an account.
 
-## Features
-- Quick issue reporting
-- Reference number generation
-- Report tracking system
-- Status updates (Reported → Assigned → In Progress → Resolved)
+## Run locally
 
-## Tech Stack
-- Python
-- Django
-- HTML/CSS
+Start in the repository root with Python 3.11 and a virtual environment. The requirements file includes Django and Pillow.
 
-## How to Run
+```sh
+cd service_tracker/service_tracker
+python -m venv .venv
+```
 
-1. Install dependencies:
-   pip install django
+Activate the environment with `.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` in Bash. Then run these commands in the same directory.
 
-2. Run migrations:
-   python manage.py migrate
+```sh
+python -m pip install -r requirements.txt
+python manage.py check
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
 
-3. Start server:
-   python manage.py runserver
+## Try the reporting flow
 
-4. Open in browser:
-   http://127.0.0.1:8000/
+1. Submit a fictional issue at [Report](http://127.0.0.1:8000/report/) and copy the reference number.
+2. Sign in to [Django admin](http://127.0.0.1:8000/admin/) with the superuser account and update the report status.
+3. Enter the reference at [Track](http://127.0.0.1:8000/track/) to see the current milestone.
 
-## Project Structure
-- reports app → handles issue submission
-- tracking app → handles report tracking
+[Design notes](service_tracker/service_tracker/README.md) · [Report model](service_tracker/service_tracker/reports/models.py) · [Tracking view](service_tracker/service_tracker/tracking/views.py)
