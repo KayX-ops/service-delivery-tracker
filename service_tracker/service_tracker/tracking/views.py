@@ -36,8 +36,10 @@ def track_report_view(request):
     milestone_data = []
     ref_query = ''
 
-    if request.method == 'POST':
-        ref_query = request.POST.get('reference_number', '').strip().upper()
+    if request.method == 'POST' or 'ref' in request.GET:
+        # Resolve confirmation links directly, without an auto-submitting form.
+        value = request.POST.get('reference_number', '') if request.method == 'POST' else request.GET['ref']
+        ref_query = value.strip().upper()
 
         if ref_query:
             try:

@@ -58,16 +58,4 @@ document.addEventListener('DOMContentLoaded', function () {
       this.setSelectionRange(pos, pos);
     });
   }
-
-  // --- Pre-fill ref from URL query param (from confirm page link) ---
-  // HCI: Efficiency – clicking "View Progress" auto-fills the ref
-  var params = new URLSearchParams(window.location.search);
-  var ref = params.get('ref');
-  if (ref && refInput) {
-    refInput.value = ref.toUpperCase();
-    // Auto-submit if pre-filled
-    var trackForm = refInput.closest('form');
-    if (trackForm) trackForm.submit();
-  }
-
 });
